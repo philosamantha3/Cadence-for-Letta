@@ -1,0 +1,41 @@
+LETTA VOICE    /    1.7.1                                      macOS
+
+Talk with the Letta agents you already use.
+
+Before you start
+
+  • Use an Apple silicon Mac running macOS 15 or later.
+  • Allow 8 GB of free space and a reliable internet connection.
+  • Sign in to Letta Cloud with Letta Code on the host Mac.
+    You need an existing agent and an online Letta computer.
+
+Install
+
+  1. Drag Letta Voice.app into Applications. If you already have a
+     personal build, keep it and install this copy in a different folder.
+     Quit the other copy before starting this one.
+  2. Open the app and choose Install. The first run gets the Letta SDK,
+     speech software and about 5.5 GB of models. If needed, it uses
+     Homebrew for Node.js and Python. Get Homebrew at https://brew.sh/
+  3. Choose an agent, conversation and online computer. In Voice settings,
+     preview a voice. Grant microphone access when you want to talk.
+
+This is a community build with an ad hoc signature. Apple has not
+notarized it. If macOS blocks it, see Apple's guidance or build from source.
+https://support.apple.com/en-us/102445
+
+First conversation
+
+  Start voice sends after a pause. Hold Space to send when you release.
+  The small microphone in the text box lets you edit before sending.
+  Barge-in lets you interrupt a spoken reply. Transcript opens the chat.
+  Option + Shift + V brings the app forward.
+
+Privacy
+
+  Speech runs on the host Mac. Sent messages go to your Letta account.
+  Anyone with access to the running app can use that account's agents.
+  Sharing starts off. Only select Macs you trust.
+
+Setup, optional Tailscale access and source
+https://github.com/philosamantha3/LettaVoice

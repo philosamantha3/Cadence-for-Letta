@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="/mark.svg"><title>Letta Voice</title><link rel="stylesheet" href="/style.css">
+</head><body>
+<div id="shell">
+<div id="shade"></div>
+<aside id="rail">
+  <div class="brand"><img width="34" height="34" src="/mark.svg" alt="">Letta Voice<button class="icon mobile" id="dismissRail" title="Close agents" data-icon="x"></button></div>
+  <label class="search"><i data-icon="search"></i><input type="search" id="search" placeholder="Find an agent" aria-label="Find an agent" autocomplete="off" spellcheck="false"><kbd>⌘ K</kbd></label>
+  <div id="agents"><small class="loading">Connecting to Letta…</small></div>
+  <div class="railBottom">
+    <button id="settings"><i data-icon="sliders"></i>Voice settings</button>
+    <button id="network"><i data-icon="network"></i><span id="netLabel">This Mac</span><b class="dot"></b></button>
+  </div>
+</aside>
+<main>
+<header>
+  <button class="icon mobile" id="openRail" title="Agents" data-icon="menu"></button>
+  <button id="thread" class="headbutton" title="Choose a conversation"><i data-icon="messages"></i><span id="threadTitle">Default conversation</span><i data-icon="chevron"></i></button>
+  <button class="icon" id="new" title="New conversation" data-icon="plus"></button>
+  <div class="space"></div>
+  <button id="devices" class="headbutton" title="Choose a Letta computer"><i data-icon="laptop"></i><span id="deviceLabel">Computer</span><b class="dot"></b><i data-icon="chevron"></i></button>
+</header>
+<section id="stage">
+  <div id="hero">
+    <div id="aura"><canvas id="orb" width="650" height="650" aria-hidden="true"></canvas><h1 id="agentName">Letta Voice</h1></div>
+    <div id="caption" hidden></div>
+    <div id="identity">
+      <button id="voice" title="Change this agent’s voice"><i data-icon="wave"></i><span id="voiceName">Voice</span><i data-icon="chevron"></i></button>
+    </div>
+    <div class="signal" role="status" aria-live="polite" id="status">Connecting…</div>
+    <div id="controls">
+      <button class="primary" id="call"><i data-icon="mic"></i><span>Start voice</span></button>
+      <button class="secondary" id="hold"><i data-icon="press"></i><span>Hold to talk</span></button>
+      <button class="secondary" id="pause" hidden><i data-icon="micOff"></i><span>Mute</span></button>
+    </div>
+    <div id="playrow"><button class="minor" id="stop" hidden><i data-icon="stop"></i>Stop audio</button><span id="tip">Hold Space to talk</span></div>
+  </div>
+  <div id="bottom">
+    <div id="notice" hidden role="alert"><span></span><button id="retry">Retry</button><button class="icon" id="clearNotice" title="Dismiss" data-icon="x"></button></div>
+    <div id="composer">
+      <textarea rows="1" id="draft" placeholder="Type a message…" aria-label="Message" maxlength="24000"></textarea>
+      <button class="icon" id="dictate" data-icon="mic" title="Dictate into the text box"></button>
+      <button class="icon" id="send" data-icon="arrow" title="Send message" disabled></button>
+    </div>
+    <div id="foot">
+      <button id="toggleTranscript"><i data-icon="panel"></i><span>Transcript</span><b class="dot" hidden></b></button>
+      <button id="barge" role="switch" aria-checked="true"><span class="switch" aria-hidden="true"></span>Barge-in</button>
+      <button id="sound"><i data-icon="sound"></i><span>Speak replies</span></button>
+    </div>
+  </div>
+</section>
+</main>
+<aside id="transcript" hidden>
+  <div class="drawerHead"><h2>Transcript</h2><div class="space"></div><button id="refresh" title="Refresh messages" class="icon" data-icon="refresh"></button><button id="closeTranscript" class="icon" title="Close transcript" data-icon="x"></button></div>
+  <div id="timeline"><button id="older" class="minor" hidden>Earlier messages</button><div id="messages"></div><div id="live"></div><div id="pendingSpeech"></div></div>
+</aside>
+</div>
+<dialog id="modal" aria-labelledby="title"><div class="drawerHead"><h2 id="title"></h2><div class="space"></div><button id="close" class="icon" title="Close" data-icon="x"></button></div><div id="body"></div></dialog>
+<script type="module" src="/ui.js"></script>
+</body></html>
