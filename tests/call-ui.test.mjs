@@ -27,7 +27,7 @@ class Element{
 }
 const source=readFileSync(new URL('../app/public/ui.js',import.meta.url),'utf8').replace(/^import .*$/gm,'');
 const html=readFileSync(new URL('../app/public/index.html',import.meta.url),'utf8');
-async function launch(store=new Map()){
+async function launch(store=new Map(),customize=()=>{}){
   const nodes=new Map([...html.matchAll(/ id="([^"]+)"/g)].map(m=>[m[1],new Element()]));
   const document={body:new Element(),getElementById:id=>nodes.get(id),createElement:()=>new Element(),
     createElementNS:()=>new Element(),createTextNode:text=>text,querySelectorAll:()=>[]};
@@ -76,10 +76,42 @@ async function launch(store=new Map()){
       return {readyState:1,send(){}};
     }
   };
+  customize(env,api);
   runInNewContext(source,env);
   await new Promise(r=>setImmediate(r));
   return {get:id=>nodes.get(id),calls,spoken,voice:e=>receiver(e),track:()=>track,options:()=>options};
 }
+test('An expired login offers a native prompt, with no secret input in the page',async()=>{
+  const sent=[];
+  let idle;
+  const {get}=await launch(new Map(),(env,api)=>{
+    env.window.webkit={messageHandlers:{lettaVoiceAccount:{postMessage:v=>sent.push(v)}}};
+    idle=()=>env.window.voiceAccountCanChange();
+    api.index={error:'Letta rejected the sign-in for agents (401).'};
+  });
+  assert.equal(get('connect').hidden,false);
+  assert.equal(get('retry').hidden,false);
+  assert.equal(idle(),true);
+  get('connect').onclick();
+  assert.deepEqual(sent,['connect']);
+  assert.doesNotMatch(html,/type="password"/);
+  get('draft').value='Pending draft';
+  assert.equal(idle(),false);
+});
+test('A browser has no native key control and computer denial keeps agents visible',async()=>{
+  const {get}=await launch(new Map(),(_,api)=>{
+    api.index.devices=[];
+    api.index.deviceError='Letta denied access to computers (403).';
+    api.devices={devices:[{id:'new',online:true,name:'Test Mac'}],net:{}};
+  });
+  assert.equal(get('agentName').textContent,'Test agent');
+  assert.equal(get('connect').hidden,true);
+  assert.equal(get('call').disabled,true);
+  assert.match(get('notice').querySelector('span').textContent,/403/);
+  await get('retry').onclick();
+  assert.equal(get('deviceLabel').textContent,'Test Mac');
+  assert.equal(get('call').disabled,false);
+});
 test('Classic starts with 1.3 audio settings even after Whisper and draft review trials',async()=>{
   const store=new Map([['v1.stt','large-v3-turbo'],['v1.pause','900'],['v1.review','always']]);
   const {get,options}=await launch(store);

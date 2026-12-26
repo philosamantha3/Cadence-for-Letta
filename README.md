@@ -2,18 +2,29 @@
 
 Talk to your existing Letta agents from a Mac. Speak hands-free or hold Space, hear replies in a voice you choose for each agent, and interrupt a reply by speaking. The transcript stays beside the conversation.
 
-**[Download Letta Voice 1.7.1 for Mac](https://github.com/philosamantha3/LettaVoice/raw/refs/heads/main/downloads/LettaVoice-1.7.1-macOS-arm64.zip)** · [SHA-256](downloads/LettaVoice-1.7.1-macOS-arm64.zip.sha256) · [Quick start](Start%20Here.txt)
+**[Download Letta Voice 1.7.2 for Mac](https://github.com/philosamantha3/LettaVoice/raw/refs/heads/main/downloads/LettaVoice-1.7.2-macOS-arm64.zip)** · [SHA-256](downloads/LettaVoice-1.7.2-macOS-arm64.zip.sha256) · [Quick start](Start%20Here.txt)
 
 Community project for **Apple silicon and macOS 15 or later**. Allow **8 GB of free space**. This small download includes the app and its setup program. First launch downloads the speech runtime and about 5.5 GB of models.
 
 ## Install on a host Mac
 
-1. Sign in to **Letta Cloud** using [Letta Code](https://docs.letta.com/platform/cli) on the host Mac. Use an account with an existing agent and at least one online Letta computer. To connect a machine you control, run `letta server` on that computer and keep it running. [How Letta computers work](https://docs.letta.com/platform/computers/byom)
+1. Use a Letta Cloud project with an existing agent and an online Letta computer. If the computer already appears online in Letta, leave it running. [How Letta computers work](https://docs.letta.com/platform/computers/byom)
 2. Unzip the download, drag **Letta Voice.app** to Applications, and open it. Keep any existing personal build in a separate folder. Quit other copies before opening the app.
 3. Choose **Install**. Setup uses [Homebrew](https://brew.sh/) to install [Node.js 22](https://formulae.brew.sh/formula/node@22) and [Python 3.11](https://formulae.brew.sh/formula/python@3.11) if missing. It also installs pinned Node and Python dependencies and fetches [four model snapshots](app/models.py) from Hugging Face. Downloads may take several minutes.
-4. Choose an agent, conversation, and online computer. Open **Voice settings** and preview a voice. Allow microphone access when you start speaking.
+4. If your agents don’t appear, use **Letta Voice → Connect to Letta…** (⌘,) and follow the steps below. An existing [Letta Code](https://docs.letta.com/platform/cli) sign-in can also work.
+5. Choose an agent, conversation, and online computer. Open **Voice settings** and preview a voice. Allow microphone access when you start speaking.
 
 **Mac security.** The app has an ad hoc signature and has not been notarized by Apple. A downloaded copy may be blocked by macOS. See [Apple’s guide to opening downloaded apps](https://support.apple.com/en-us/102445) or [build from source](#build-from-source). Keep macOS protections enabled.
+
+## Connect without changing your other Letta apps
+
+Version 1.7.2 adds an independent connection in the native Mac app. To upgrade, quit Letta Voice, replace the 1.7.1 app, and reopen it. The existing 1.7.1 speech installation is reused.
+
+1. Open [Letta → Preferences → API keys](https://chat.letta.com/preferences/api-keys) in your browser. Choose the project that contains your agents. Create a key for Letta Voice and choose **Personal** (user scoped) if prompted. A Personal key inherits your project permissions. Some Service keys can list agents but cannot access computers. [Letta key permissions](https://docs.letta.com/platform/api-keys)
+2. Choose **Connect to Letta…** on the Mac hosting Voice. Paste the key into the secure Mac dialog. Keep keys out of chats, screenshots and bug reports.
+3. Choose **Connect**. The app checks access to agents and computers without sending a message. You can save the key in this Mac’s Keychain or uncheck that option for this session only. A session-only key leaves any previously saved key unchanged.
+
+The key dialog is available only in the Mac app. End voice, clear or save unsent text, and turn off sharing before changing accounts. **Letta Voice → Forget Letta Voice Key…** removes this app’s saved key and quits. Revoke a key separately in Letta. No sign-out, reinstall, or settings changes are needed in other Letta clients.
 
 ## Talk
 
@@ -42,7 +53,7 @@ Sharing is off by default. When enabled, it uses Tailscale Serve on port 8443, c
 
 ## Privacy and permissions
 
-- Each installation uses the host’s Letta Code sign-in. The service reads `LETTA_API_KEY` from its environment or the host’s `~/.letta/settings.json`. No account credentials, saved conversations, microphone recordings, or preselected computers ship with the app.
+- A saved Letta Voice key takes precedence. Without one, the service reads `LETTA_API_KEY` from its environment or the host’s `~/.letta/settings.json`. The Mac dialog passes keys over a private pipe to the local service. Keys stay out of the browser, preferences and transcript. No credentials, conversations, microphone recordings or preselected computers ship with the app.
 - The host processes speech locally. A remote microphone streams audio to the host over the private connection. The app sends submitted text to Letta Cloud, where it becomes part of the conversation. Conversation history is loaded from the signed-in account. Apple speech synthesis may briefly use a temporary audio file.
 - Hosts store agent choices, voice preferences, conversation IDs, sharing settings and runtime files in `~/Library/Application Support/Letta Voice/Community/`. Model weights use the Hugging Face cache. Device preferences use the web view or browser’s local storage. Keep these files and setup logs private.
 - Letta tools use **Standard** permissions by default. Agents can request Bash on the selected computer. Review the selected machine and any tool requests carefully.
@@ -50,7 +61,9 @@ Sharing is off by default. When enabled, it uses Tailscale Serve on port 8443, c
 
 ## Troubleshooting
 
-- **No agents or computers** — Verify your Letta Code cloud sign-in and run `letta computers list --online-only`. Refresh the computer list in the app.
+- **Sign-in rejected (401)** — Choose **Connect to Letta…** and use a valid Personal key from the correct project.
+- **Access denied (403)** — Check which resource the message names. Confirm your project membership and permissions for agents or computers. The default Editor Service key lacks computer access.
+- **No online computer** — Open the computer menu and refresh. If you need to register a computer, follow [Letta’s computer setup guide](https://docs.letta.com/platform/computers/byom).
 - **Setup stopped** — Check disk space and the connection, then reopen the app. Hold Option while launching to run setup again. Check `Setup.log` in the Community folder for details.
 - **No microphone** — Check Microphone under System Settings → Privacy & Security. For a remote browser, also check the site permission.
 - **No sound** — Enable **Speak replies** and try a voice preview. If you use a Mac voice, check that it is installed on the host.

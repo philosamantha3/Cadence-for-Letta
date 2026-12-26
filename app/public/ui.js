@@ -34,9 +34,11 @@ const btn=(label,action,cls='secondary')=>{
 const action=(name,label,fn,cls='icon')=>{
   const b=btn('',fn,cls);b.title=label;return icon(b,name);
 };
+const nativeAccount=window.webkit?.messageHandlers?.lettaVoiceAccount;
 function showError(message,retry=false){
   $('notice').hidden=!message;$('notice').querySelector('span').textContent=message||'';
   $('retry').hidden=!retry;
+  $('connect').hidden=!nativeAccount||!(retry||/sign-in|denied access|Connect to Letta/.test(message||''));
 }
 async function api(op,params={}){
   let r;
@@ -161,7 +163,7 @@ function paint(){
   $('new').disabled=$('thread').disabled;
   $('voice').disabled=!agent;
   $('devices').disabled=!!task;
-  let status=heard||(opening?'Opening conversation…':thread?.archived?'Archived · View transcript':!agent?'Connect to Letta to start':!device?.online?'Select an online computer':
+  let status=heard||(opening?'Opening conversation…':thread?.archived?'Archived · View transcript':!agent?'Connect to Letta on the host Mac':!device?.online?'Select an online computer':
     paused?'Microphone muted':recording?'Listening…':decoding?'Transcribing…':play==='paused'?'Reply paused…':play==='speaking'?(auto&&barge?'Speaking · Mic live':'Speaking…'):play==='preparing'?'Preparing audio…':
     task?(queue.length?'Replying · '+queue.length+' queued':task.reply?'Replying…':'Thinking…'):
     active?(callState||'Listening…'):'Ready for voice or text');
@@ -223,6 +225,7 @@ async function init(){
     renderDevices();
     const a=list.find(a=>a.id===get('agent'))||list[0];
     await selectAgent(a);
+    if(info.deviceError)showError(info.deviceError,true);
     setTimeout(updateNetwork,1800);
   }catch(e){$('agents').replaceChildren(el('div','loading','Letta unavailable'));showError(e.message,true)}
   finally{opening=false;paint()}
@@ -510,7 +513,13 @@ $('close').onclick=closeDialog;
 modal.oncancel=e=>{e.preventDefault();closeDialog()};
 modal.onclick=e=>{if(e.target===modal){const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeDialog()}};
 $('clearNotice').onclick=()=>showError('');
-$('retry').onclick=init;
+window.voiceAccountCanChange=()=>!task&&!mic&&!opening&&!queue.length&&!$('draft').value.trim()&&!approval;
+$('connect').onclick=()=>nativeAccount?.postMessage('connect');
+$('retry').onclick=async()=>{
+  if(!agent)return init();
+  if(!switchable()||mic)return;
+  try{await refreshDevices();showError('')}catch(e){showError(e.message,true)}
+};
 window.addEventListener('keydown',e=>{
   if(modal.open)return;
   if(e.code==='Space'&&speaker.busy&&mic?.mode==='auto'&&!['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)){
@@ -703,6 +712,7 @@ $('settings').onclick=$('voice').onclick=voiceSettings;
 async function refreshDevices(){
   const info=await api('devices');devices=info.devices;net=info.net;
   if(device)device=devices.find(d=>d.id===device.id)||{...device,online:false};
+  else device=devices.find(d=>d.online&&d.id===get('device'))||devices.find(d=>d.online);
   renderDevices();paint();
 }
 $('devices').onclick=async()=>{

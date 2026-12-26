@@ -1,8 +1,10 @@
 import http from 'node:http';
+import {createInterface} from 'node:readline';
 import {readFileSync,writeFileSync,renameSync,mkdirSync} from 'node:fs';
 import {randomUUID} from 'node:crypto';
 import {WebSocketServer,support} from './dependencies.mjs';
 import {Agents,PublicError,check,publicError} from './agents.mjs';
+import {checkConnection,discovery} from './connection.mjs';
 import {Tailnet,allowedRequest} from './tailnet.mjs';
 import {listen,speak,stopWorkers,voices,macVoices,refreshVoices,warm,defaultHints,primeRecognizer} from './audio.mjs';
 
@@ -14,7 +16,17 @@ mkdirSync(base,{recursive:true});
 // Only a local file on the host can opt into a different permission mode.
 let host={};
 try{host=JSON.parse(readFileSync(base+'/host.json','utf8'))}catch{}
-const agents=new Agents(undefined,host?.permissionMode),tailnet=new Tailnet();
+const native=process.env.VOICE_NATIVE_ACCOUNT==='1';
+const commands=native?createInterface({input:process.stdin,terminal:false})[Symbol.asyncIterator]():null;
+let agents;
+if(commands){
+  const first=await commands.next();
+  if(first.done)process.exit(1);
+  const saved=JSON.parse(first.value).initial;
+  if(typeof saved!=='string')process.exit(1);
+  agents=new Agents(saved?()=>saved:undefined,host?.permissionMode);
+}else agents=new Agents(undefined,host?.permissionMode);
+const tailnet=new Tailnet();
 const file=base+'/preferences.json';
 let prefs={agents:{},share:false,allowedMacs:[]};
 try{
@@ -33,8 +45,8 @@ const status=remote=>({...tailnet.summary(),remote,share:sharing&&prefs.share});
 async function api(q,remote){
   switch(q.op){
     case 'index':{
-      const [list,devices,catalog]=await Promise.all([agents.index(),agents.devices(),refreshVoices()]);
-      return {list,devices,voices,macVoices,catalog,defaultHints,permissionMode:agents.permissionMode,preferences:prefs.agents,net:status(remote)};
+      const [account,catalog]=await Promise.all([discovery(agents),refreshVoices()]);
+      return {...account,voices,macVoices,catalog,defaultHints,permissionMode:agents.permissionMode,preferences:prefs.agents,net:status(remote)};
     }
     case 'voices':return {catalog:await refreshVoices(true)};
     case 'devices':return {devices:await agents.devices(),net:status(remote)};
@@ -82,6 +94,31 @@ async function api(q,remote){
 const mime={html:'text/html',css:'text/css',js:'text/javascript',svg:'image/svg+xml'};
 const assets=new Set(['index.html','style.css','ui.js','orb.js','mic.js','audio.js','mark.svg']);
 const wss=new WebSocketServer({noServer:true,maxPayload:128*1024,perMessageDeflate:false});
+function switchingBlock(){
+  if(prefs.share||tailnet.enabled)return 'sharing';
+  if(wss.clients.size||agents.busy.size||agents.preparing.size)return 'active';
+}
+async function switchAccount(key){
+  const block=switchingBlock();
+  if(block)return block;
+  const {code,candidate}=await checkConnection(key,agents.permissionMode);
+  if(!candidate)return code;
+  const after=switchingBlock();
+  if(after){candidate.sdk?.close().catch(()=>{});return after}
+  const previous=agents;
+  agents=candidate;
+  previous.sdk?.close().catch(()=>{});
+  return 'ok';
+}
+async function receiveCommands(){
+  for await(const line of commands){
+    let result='invalid';
+    try{result=await switchAccount(JSON.parse(line).connect)}catch{}
+    console.log('Letta Voice account '+result);
+  }
+  quit();
+}
+if(commands)receiveCommands().catch(()=>quit());
 const send=(ws,msg)=>{if(ws.readyState===1)ws.send(JSON.stringify(msg))};
 function chat(ws,req){
   const pending=new Map();

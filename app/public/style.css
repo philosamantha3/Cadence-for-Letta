@@ -90,6 +90,8 @@ header{height:92px;padding:0 clamp(18px,2.6vw,40px) 0 24px}
 #barge[aria-checked=true] .switch::after{transform:translateX(12px)}
 #notice{background:var(--wash);border:1px solid var(--line);padding:8px 12px;display:flex;align-items:center;gap:12px;margin-bottom:10px;border-radius:6px;font-size:16px;line-height:1.4}
 #notice span{flex:1}#retry{color:var(--seal);border-bottom:1px solid var(--seal);border-radius:0}
+#connect{background:var(--seal);color:#fffaf1;border-radius:6px;padding:8px 12px;font-weight:600}
+#notice{flex-wrap:wrap}#notice span{min-width:min(225px,100%)}
 
 /* Transcript */
 #transcript{width:clamp(280px,25vw,400px);display:flex;flex-direction:column;min-height:0;background:var(--paper)}

@@ -11,7 +11,11 @@ final class VoiceApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavig
     var item: NSStatusItem!
     var shortcut: EventHotKeyRef?
     var shuttingDown = false
-    var loaded = false
+    let accountPipe = Pipe()
+    var serviceLines = Data()
+    var checking: NSAlert?
+    var keyToSave: String?
+    var showingConnection = false
     var readyTimer: Timer?
     var booted = false
     var setup: Setup?
@@ -29,6 +33,7 @@ final class VoiceApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavig
     func openVoice() {
         setupMenus()
         let config=WKWebViewConfiguration()
+        config.userContentController.add(self, name:"lettaVoiceAccount")
         config.mediaTypesRequiringUserActionForPlayback=[]
         config.preferences.javaScriptCanOpenWindowsAutomatically=false
         web=WKWebView(frame:.zero,configuration:config)
@@ -58,29 +63,28 @@ final class VoiceApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavig
         env["PATH"]=Setup.path
         env["VOICE_PARENT"]=String(ProcessInfo.processInfo.processIdentifier)
         for k in ["NODE_OPTIONS","NODE_PATH","VOICE_STATE","VOICE_PORT","VOICE_LOCAL_ONLY","VOICE_PYTHON","VOICE_RENDERER"] {env.removeValue(forKey:k)}
+        let saved: String
+        do { saved = try VoiceKey.load() }
+        catch { fail("Could not read the Letta Voice key. Unlock your login Keychain and reopen Letta Voice."); return }
+        env["VOICE_NATIVE_ACCOUNT"]="1"
+        if !saved.isEmpty { env.removeValue(forKey:"LETTA_API_KEY") }
         server.environment=env
+        server.standardInput=accountPipe
         let pipe=Pipe()
         server.standardOutput=pipe
         server.standardError=FileHandle.nullDevice
         server.terminationHandler={ proc in
             DispatchQueue.main.async { [weak self] in
                 guard let self=self,!self.shuttingDown else{return}
-                self.fail(proc.terminationStatus==17 ? "Port 18541 is busy. Quit the other copy of Letta Voice before reopening." : "The voice service stopped. Check the Letta Code installation and reopen the app.")
+                self.fail(proc.terminationStatus==17 ? "Port 18541 is busy. Quit the other copy of Letta Voice before reopening." : "The voice service stopped. Hold Option while opening Letta Voice to retry setup.")
             }
         }
         pipe.fileHandleForReading.readabilityHandler={ h in
             let data=h.availableData
             if data.isEmpty {h.readabilityHandler=nil;return}
-            if String(decoding:data,as:UTF8.self).contains("Letta Voice ready") {
-                DispatchQueue.main.async { [weak self] in
-                    guard let self=self,!self.booted else{return}
-                    self.booted=true
-                    self.readyTimer?.invalidate()
-                    self.web.load(URLRequest(url:self.base,cachePolicy:.reloadIgnoringLocalCacheData))
-                }
-            }
+            DispatchQueue.main.async { [weak self] in self?.receiveOutput(data) }
         }
-        do { try server.run() } catch { fail("Could not start the local voice service. Check the Node.js installation.");return }
+        do { try server.run(); try sendToService("initial", value:saved) } catch { fail("Could not start the local voice service. Check the Node.js installation.");return }
         readyTimer=Timer.scheduledTimer(withTimeInterval:18,repeats:false){[weak self] _ in
             DispatchQueue.main.async{guard let self=self,!self.booted else{return};self.fail("The local voice service did not start. Quit and reopen the app.")}
         }
@@ -99,6 +103,8 @@ final class VoiceApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavig
         let appMenu=NSMenu()
         let appItem=NSMenuItem();appItem.submenu=appMenu;menu.addItem(appItem)
         appMenu.addItem(withTitle:"Show Letta Voice",action:#selector(present),keyEquivalent:"1")
+        appMenu.addItem(withTitle:"Connect to Letta…",action:#selector(showConnection),keyEquivalent:",")
+        appMenu.addItem(withTitle:"Forget Letta Voice Key…",action:#selector(forgetConnection),keyEquivalent:"")
         appMenu.addItem(withTitle:"Open in Browser",action:#selector(browser),keyEquivalent:"b")
         appMenu.addItem(withTitle:"Refresh",action:#selector(reload),keyEquivalent:"r")
         appMenu.addItem(.separator())
@@ -118,6 +124,7 @@ final class VoiceApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavig
         item.button?.image=NSImage(systemSymbolName:"waveform",accessibilityDescription:"Letta Voice")
         let status=NSMenu()
         status.addItem(withTitle:"Show Letta Voice",action:#selector(present),keyEquivalent:"")
+        status.addItem(withTitle:"Connect to Letta…",action:#selector(showConnection),keyEquivalent:"")
         status.addItem(withTitle:"Open in Browser",action:#selector(browser),keyEquivalent:"")
         status.addItem(.separator())
         status.addItem(withTitle:"Quit Letta Voice",action:#selector(NSApplication.terminate(_:)),keyEquivalent:"")

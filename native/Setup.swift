@@ -18,7 +18,9 @@ final class Setup {
     private var ready: Bool {
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
         let marker = try? String(contentsOf: directory.appendingPathComponent("runtime-version"), encoding: .utf8)
-        return version != nil && marker?.trimmingCharacters(in: .whitespacesAndNewlines) == version
+        let installed = marker?.trimmingCharacters(in: .whitespacesAndNewlines)
+        // The two releases use identical models and runtime dependencies.
+        return version != nil && (installed == version || (version == "1.7.2" && installed == "1.7.1"))
             && Self.nodes.contains(where: { files.isExecutableFile(atPath: $0) })
             && files.isExecutableFile(atPath: directory.appendingPathComponent("runtime/bin/python").path)
             && ["@letta-ai/letta-agent-sdk", "@letta-ai/letta-client", "ws"].allSatisfy {
@@ -35,7 +37,7 @@ final class Setup {
         alert.informativeText = """
         Your Mac will download the Letta SDK, speech software and about 5.5 GB of models. Allow at least 8 GB of free space. Setup uses Homebrew to install Node.js 22 and Python 3.11 if needed.
 
-        Speech runs on this Mac. Sign in to Letta Code with your own account to use your agents. Sharing starts off.
+        Speech runs on this Mac. Connect with a Personal key or an existing Letta Code login. Sharing starts off.
         """
         alert.addButton(withTitle: "Install")
         alert.addButton(withTitle: "Quit")

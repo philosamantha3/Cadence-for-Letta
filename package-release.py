@@ -16,7 +16,7 @@ if meta["CFBundleShortVersionString"] != version or app.name != "Letta Voice.app
     raise SystemExit("Build version or app name does not match.")
 subprocess.run(["codesign", "--verify", "--deep", "--strict", str(app)], check=True)
 resources = [
-    "app/agents.mjs", "app/apple.mjs", "app/audio.mjs", "app/dependencies.mjs",
+    "app/agents.mjs", "app/apple.mjs", "app/audio.mjs", "app/connection.mjs", "app/dependencies.mjs",
     "app/server.mjs", "app/tailnet.mjs", "app/duplex.py", "app/listen.py",
     "app/models.py", "app/recognize.py", "app/speak.py", "app/public/index.html",
     "app/public/mark.svg", "app/public/orb.js", "app/public/style.css",

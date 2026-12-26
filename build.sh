@@ -11,9 +11,9 @@ RES="$OUT/Contents/Resources"
 mkdir -p "$CACHE/Voice.iconset" "$OUT/Contents/MacOS" "$RES/app/public"
 cp -X native/Info.plist "$OUT/Contents/"
 cp -X package.json package-lock.json install-runtime.sh requirements.lock "$RES/"
-cp -X app/{agents,apple,audio,dependencies,server,tailnet}.mjs app/{duplex,listen,models,recognize,speak}.py "$RES/app/"
+cp -X app/{agents,apple,audio,connection,dependencies,server,tailnet}.mjs app/{duplex,listen,models,recognize,speak}.py "$RES/app/"
 cp -X app/public/{index.html,mark.svg,orb.js,style.css,ui.js,audio.js,mic.js} "$RES/app/public/"
-swiftc -target arm64-apple-macosx15.0 -O -file-prefix-map "$PWD"=. native/Setup.swift native/main.swift -o "$OUT/Contents/MacOS/LettaVoice" &
+swiftc -target arm64-apple-macosx15.0 -O -file-prefix-map "$PWD"=. native/Setup.swift native/Connection.swift native/main.swift -o "$OUT/Contents/MacOS/LettaVoice" &
 BUILD=$!
 swiftc -target arm64-apple-macosx15.0 native/Icon.swift -o "$CACHE/icon"
 "$CACHE/icon" "$CACHE/Voice.iconset"

@@ -4,12 +4,14 @@ import {randomUUID} from 'node:crypto';
 import {LettaAgentClient,Letta,WebSocket} from './dependencies.mjs';
 
 export class PublicError extends Error {}
+export class MissingLogin extends PublicError {}
 export function check(truth, reason = 'Invalid request.') {
   if (!truth) throw new PublicError(reason);
 }
 export function publicError(e) {
   if(e instanceof PublicError) return e.message;
-  if(e?.status===401 || e?.status===403) return 'Sign in to Letta again on the host Mac, then refresh.';
+  if(e?.status===401) return 'Letta rejected this sign-in. Choose Connect to Letta in the host Mac app.';
+  if(e?.status===403) return 'Letta denied access. Check the project and account permissions on the host Mac.';
   if(e?.status===429) return 'Letta is busy. Wait a moment and try again.';
   if(e?.status===404) return 'This item is unavailable in Letta. Refresh your conversation list.';
   return 'Could not reach Letta. Check your connection, sign-in and selected computer.';
@@ -37,7 +39,7 @@ export function credentials() {
   const token = process.env.LETTA_API_KEY || (()=>{try{
     return JSON.parse(readFileSync(homedir()+'/.letta/settings.json','utf8')).env?.LETTA_API_KEY;
   }catch{}})();
-  check(token,'Sign in with Letta Code on this Mac, then refresh.');
+  if(!token)throw new MissingLogin('Choose Connect to Letta in the host Mac app to use a Personal API key.');
   return token;
 }
 export class Agents {
@@ -103,8 +105,9 @@ export class Agents {
     if(key!==this.key){
       this.key=key;
       const previous=this.sdk;
-      this.sdk=new LettaAgentClient({backend:'cloud',apiKey:key,WebSocket,requestTimeoutMs:180000,webSocketAuth:'header'});
-      this.api=new Letta({apiKey:key,maxRetries:0,timeout:20000});
+      const cloud='https://api.letta.com';
+      this.sdk=new LettaAgentClient({backend:'cloud',apiBaseUrl:cloud,apiKey:key,WebSocket,requestTimeoutMs:180000,webSocketAuth:'header'});
+      this.api=new Letta({baseURL:cloud,apiKey:key,maxRetries:0,timeout:20000});
       this.known.clear();
       if(previous&&!this.busy.size)await previous.close();
     }
