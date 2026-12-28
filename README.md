@@ -1,12 +1,12 @@
-# <img src="app/public/wordmark.svg" width="560" alt="Cadence for Letta">
+# <img src="docs/wordmark.png" width="560" alt="Cadence for Letta">
 
 Cadence for Letta lets you talk to your existing Letta agents from a Mac. Speak hands-free or hold Space, hear replies in a voice you choose for each agent, and interrupt a reply by speaking. The transcript stays beside the conversation.
 
-**[Download Cadence for Letta 1.7.3 for Mac](https://github.com/philosamantha3/Cadence-for-Letta/raw/refs/heads/main/downloads/Cadence-for-Letta-1.7.3-macOS-arm64.zip)** · [SHA-256](downloads/Cadence-for-Letta-1.7.3-macOS-arm64.zip.sha256) · [Release notes](https://github.com/philosamantha3/Cadence-for-Letta/releases/tag/v1.7.3) · [Quick start](Start%20Here.txt)
+**[Download Cadence for Letta 1.7.4 for Mac](https://github.com/philosamantha3/Cadence-for-Letta/raw/refs/heads/main/downloads/Cadence-for-Letta-1.7.4-macOS-arm64.zip)** · [SHA-256](downloads/Cadence-for-Letta-1.7.4-macOS-arm64.zip.sha256) · [Release notes](https://github.com/philosamantha3/Cadence-for-Letta/releases/tag/v1.7.4) · [Quick start](Start%20Here.txt)
 
 Community project for **Apple silicon and macOS 15 or later**. Allow **8 GB of free space**. This small download includes the app and its setup program. First launch downloads the speech runtime and about 5.5 GB of models.
 
-**Upgrading from 1.7.1 or 1.7.2?** Quit the earlier app and open Cadence for Letta 1.7.3. It reuses your installed speech models, saved connection and preferences. You can leave other Letta clients signed in.
+**Upgrading from 1.7.1, 1.7.2 or 1.7.3?** Quit the earlier app and open Cadence for Letta 1.7.4. It reuses your installed speech models, saved connection and preferences. You can leave other Letta clients signed in.
 
 ## Install on a host Mac
 

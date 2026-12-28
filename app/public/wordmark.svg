@@ -1,17 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 440" role="img" aria-label="Cadence for Letta wordmark on warm parchment">
-  <rect width="1200" height="440" fill="#f1e6cd"/>
-  <g transform="translate(75 60)" fill="#17120d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1050 320" role="img" aria-labelledby="title desc">
+  <title id="title">Cadence for Letta wordmark</title>
+  <desc id="desc">The C in Cadence is a broken, variable-width ink circle with convex brush terminals, derived from the Cadence presence ring.</desc>
+  <g fill="#17120d">
+    <!--
+      The outer and slightly raised inner arcs make the stroke heavier at the
+      foot, matching the live presence ring. Convex cubic joins swell outward
+      into the deliberate upper-right gap like the loaded ends of an ink brush,
+      letting the circle read as the initial C without becoming a conventional
+      typeset letter.
+    -->
     <path d="
       M 213.31 138.79
       A 92 92 0 1 1 202.46 105.40
-      Q 191.30 99.40 182.35 108.55
+      C 206.34 112.40 186.23 115.55 182.35 108.55
       A 69 69 0 1 0 190.49 133.59
-      Q 203.70 144.40 213.31 138.79
+      C 188.78 119.69 211.60 124.89 213.31 138.79
       Z"/>
+
     <text x="226" y="201"
       font-family="Hoefler Text, Iowan Old Style, Baskerville, Georgia, serif"
       font-size="146" font-weight="400" letter-spacing="-3">adence</text>
+
     <text x="238" y="255"
       font-family="Hoefler Text, Iowan Old Style, Baskerville, Georgia, serif"
       font-size="28" font-style="italic" letter-spacing="0.8">for Letta</text>
