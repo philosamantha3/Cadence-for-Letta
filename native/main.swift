@@ -21,7 +21,7 @@ final class VoiceApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavig
     var setup: Setup?
 
     func applicationDidFinishLaunching(_ note: Notification) {
-        guard let resources = Bundle.main.resourceURL else {fail("Reinstall Letta Voice and try again.");return}
+        guard let resources = Bundle.main.resourceURL else {fail("Reinstall Cadence for Letta and try again.");return}
         let setup = Setup(resources: resources)
         self.setup = setup
         setup.prepare { [weak self] ok in
@@ -33,7 +33,7 @@ final class VoiceApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavig
     func openVoice() {
         setupMenus()
         let config=WKWebViewConfiguration()
-        config.userContentController.add(self, name:"lettaVoiceAccount")
+        config.userContentController.add(self, name:"cadenceAccount")
         config.mediaTypesRequiringUserActionForPlayback=[]
         config.preferences.javaScriptCanOpenWindowsAutomatically=false
         web=WKWebView(frame:.zero,configuration:config)
@@ -43,7 +43,7 @@ final class VoiceApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavig
         let screen=NSScreen.main?.visibleFrame.size ?? NSSize(width:1200,height:820)
         let rect=NSRect(x:0,y:0,width:min(1190,screen.width-60),height:min(830,screen.height-36))
         window=NSWindow(contentRect:rect,styleMask:[.titled,.closable,.miniaturizable,.resizable],backing:.buffered,defer:false)
-        window.title="Letta Voice"
+        window.title="Cadence for Letta"
         window.isReleasedWhenClosed=false
         window.minSize=NSSize(width:650,height:590)
         window.contentView=web
@@ -54,7 +54,7 @@ final class VoiceApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavig
         let candidates=Setup.nodes
         guard let node=candidates.first(where:{FileManager.default.isExecutableFile(atPath:$0)}),
               let resource=Bundle.main.resourceURL else {
-            fail("Install Node.js 22.19 or newer, then reopen Letta Voice.");return
+            fail("Install Node.js 22.19 or newer, then reopen Cadence for Letta.");return
         }
         server.executableURL=URL(fileURLWithPath:node)
         server.arguments=[resource.appendingPathComponent("app/server.mjs").path]
@@ -65,7 +65,7 @@ final class VoiceApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavig
         for k in ["NODE_OPTIONS","NODE_PATH","VOICE_STATE","VOICE_PORT","VOICE_LOCAL_ONLY","VOICE_PYTHON","VOICE_RENDERER"] {env.removeValue(forKey:k)}
         let saved: String
         do { saved = try VoiceKey.load() }
-        catch { fail("Could not read the Letta Voice key. Unlock your login Keychain and reopen Letta Voice."); return }
+        catch { fail("Could not read your saved Letta key. Unlock your login Keychain and reopen Cadence for Letta."); return }
         env["VOICE_NATIVE_ACCOUNT"]="1"
         if !saved.isEmpty { env.removeValue(forKey:"LETTA_API_KEY") }
         server.environment=env
@@ -76,7 +76,7 @@ final class VoiceApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavig
         server.terminationHandler={ proc in
             DispatchQueue.main.async { [weak self] in
                 guard let self=self,!self.shuttingDown else{return}
-                self.fail(proc.terminationStatus==17 ? "Port 18541 is busy. Quit the other copy of Letta Voice before reopening." : "The voice service stopped. Hold Option while opening Letta Voice to retry setup.")
+                self.fail(proc.terminationStatus==17 ? "Port 18541 is busy. Quit any earlier version of the app before reopening." : "The voice service stopped. Hold Option while opening Cadence for Letta to retry setup.")
             }
         }
         pipe.fileHandleForReading.readabilityHandler={ h in
@@ -93,7 +93,7 @@ final class VoiceApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavig
         guard !shuttingDown else{return}
         shuttingDown=true
         let alert=NSAlert()
-        alert.messageText="Letta Voice could not start"
+        alert.messageText="Cadence for Letta could not start"
         alert.informativeText=reason
         alert.runModal()
         NSApp.terminate(nil)
@@ -102,14 +102,14 @@ final class VoiceApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavig
         let menu=NSMenu()
         let appMenu=NSMenu()
         let appItem=NSMenuItem();appItem.submenu=appMenu;menu.addItem(appItem)
-        appMenu.addItem(withTitle:"Show Letta Voice",action:#selector(present),keyEquivalent:"1")
+        appMenu.addItem(withTitle:"Show Cadence for Letta",action:#selector(present),keyEquivalent:"1")
         appMenu.addItem(withTitle:"Connect to Letta…",action:#selector(showConnection),keyEquivalent:",")
-        appMenu.addItem(withTitle:"Forget Letta Voice Key…",action:#selector(forgetConnection),keyEquivalent:"")
+        appMenu.addItem(withTitle:"Forget Saved Letta Key…",action:#selector(forgetConnection),keyEquivalent:"")
         appMenu.addItem(withTitle:"Open in Browser",action:#selector(browser),keyEquivalent:"b")
         appMenu.addItem(withTitle:"Refresh",action:#selector(reload),keyEquivalent:"r")
         appMenu.addItem(.separator())
-        appMenu.addItem(withTitle:"Hide Letta Voice",action:#selector(NSApplication.hide(_:)),keyEquivalent:"h")
-        appMenu.addItem(withTitle:"Quit Letta Voice",action:#selector(NSApplication.terminate(_:)),keyEquivalent:"q")
+        appMenu.addItem(withTitle:"Hide Cadence for Letta",action:#selector(NSApplication.hide(_:)),keyEquivalent:"h")
+        appMenu.addItem(withTitle:"Quit Cadence for Letta",action:#selector(NSApplication.terminate(_:)),keyEquivalent:"q")
         let edit=NSMenu(title:"Edit")
         let e=NSMenuItem();e.submenu=edit;menu.addItem(e)
         for (title,name,key) in [("Undo","undo:","z"),("Cut","cut:","x"),("Copy","copy:","c"),("Paste","paste:","v"),("Select All","selectAll:","a")]{
@@ -121,13 +121,13 @@ final class VoiceApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavig
         win.addItem(withTitle:"Minimize",action:#selector(NSWindow.performMiniaturize(_:)),keyEquivalent:"m")
         NSApp.mainMenu=menu
         item=NSStatusBar.system.statusItem(withLength:NSStatusItem.variableLength)
-        item.button?.image=NSImage(systemSymbolName:"waveform",accessibilityDescription:"Letta Voice")
+        item.button?.image=NSImage(systemSymbolName:"waveform",accessibilityDescription:"Cadence for Letta")
         let status=NSMenu()
-        status.addItem(withTitle:"Show Letta Voice",action:#selector(present),keyEquivalent:"")
+        status.addItem(withTitle:"Show Cadence for Letta",action:#selector(present),keyEquivalent:"")
         status.addItem(withTitle:"Connect to Letta…",action:#selector(showConnection),keyEquivalent:"")
         status.addItem(withTitle:"Open in Browser",action:#selector(browser),keyEquivalent:"")
         status.addItem(.separator())
-        status.addItem(withTitle:"Quit Letta Voice",action:#selector(NSApplication.terminate(_:)),keyEquivalent:"")
+        status.addItem(withTitle:"Quit Cadence for Letta",action:#selector(NSApplication.terminate(_:)),keyEquivalent:"")
         item.menu=status
         var type=EventTypeSpec(eventClass:OSType(kEventClassKeyboard),eventKind:UInt32(kEventHotKeyPressed))
         InstallEventHandler(GetApplicationEventTarget(), { _,_,_ in
@@ -136,7 +136,7 @@ final class VoiceApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavig
         },1,&type,nil,nil)
         let code=EventHotKeyID(signature:0x4c565643,id:1)
         if RegisterEventHotKey(UInt32(kVK_ANSI_V),UInt32(optionKey|shiftKey),code,GetApplicationEventTarget(),0,&shortcut)==noErr {
-            status.items[0].title="Show Letta Voice    ⌥⇧V"
+            status.items[0].title="Show Cadence for Letta    ⌥⇧V"
         }
     }
     @objc func present(){

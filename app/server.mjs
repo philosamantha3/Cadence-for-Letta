@@ -92,7 +92,7 @@ async function api(q,remote){
   }
 }
 const mime={html:'text/html',css:'text/css',js:'text/javascript',svg:'image/svg+xml'};
-const assets=new Set(['index.html','style.css','ui.js','orb.js','mic.js','audio.js','mark.svg']);
+const assets=new Set(['index.html','style.css','ui.js','orb.js','mic.js','audio.js','mark.svg','wordmark.svg']);
 const wss=new WebSocketServer({noServer:true,maxPayload:128*1024,perMessageDeflate:false});
 function switchingBlock(){
   if(prefs.share||tailnet.enabled)return 'sharing';
@@ -114,7 +114,7 @@ async function receiveCommands(){
   for await(const line of commands){
     let result='invalid';
     try{result=await switchAccount(JSON.parse(line).connect)}catch{}
-    console.log('Letta Voice account '+result);
+    console.log('Cadence for Letta account '+result);
   }
   quit();
 }
@@ -179,8 +179,8 @@ function serve(remote){
     res.setHeader('Referrer-Policy','no-referrer');
     res.setHeader('Permissions-Policy','microphone=(self), camera=(), geolocation=()');
     res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' "+origin+"; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'none'");
-    if(!valid(req)){res.writeHead(403);return res.end('This device is not authorized for Letta Voice.')}
-    if(req.url==='/health'&&req.method==='GET'){return res.end('Letta Voice ready')}
+    if(!valid(req)){res.writeHead(403);return res.end('This device is not authorized for Cadence for Letta.')}
+    if(req.url==='/health'&&req.method==='GET'){return res.end('Cadence for Letta ready')}
     if(req.url==='/api'&&req.method==='POST'){
       res.setHeader('Content-Type','application/json');
       try{
@@ -207,7 +207,7 @@ function serve(remote){
   });
   server.on('error',()=>{if(!remote)process.exit(17);proxyReady=false;tailnet.stop();tailnet.note='The local proxy port is busy.'});
   server.listen(remote?remotePort:port,'127.0.0.1',()=>{
-    if(!remote){console.log('Letta Voice ready');if(sharing)serve(true)}
+    if(!remote){console.log('Cadence for Letta ready');if(sharing)serve(true)}
     else {proxyReady=true;if(prefs.share)tailnet.start(remotePort,prefs.allowedMacs)}
   });
 }

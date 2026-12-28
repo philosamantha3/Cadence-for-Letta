@@ -1,1 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" rx="9" fill="#a8281c"/><path d="M17 11h6v21h10v5H17z" fill="#fff"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 28 244 244" width="1024" height="1024" role="img" aria-label="Cadence for Letta">
+  <rect y="28" width="244" height="244" rx="56" fill="#f1e6cd"/>
+  <g fill="#17120d">
+    <path d="
+      M 213.31 138.79
+      A 92 92 0 1 1 202.46 105.40
+      Q 191.30 99.40 182.35 108.55
+      A 69 69 0 1 0 190.49 133.59
+      Q 203.70 144.40 213.31 138.79
+      Z"/>
+  </g>
+</svg>

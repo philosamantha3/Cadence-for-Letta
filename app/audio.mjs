@@ -63,7 +63,7 @@ export function recognitionWords(extra,hints=defaultHints,profile='balanced'){
   const classic=profile!=='balanced';
   const words=classic?['Letta','Tailscale','tailnet']:[];
   const vocabulary=typeof hints==='string'?hints.slice(0,180).split(',').slice(0,12):[];
-  for(const item of classic?names:[...vocabulary,'Letta Voice','tailnet',...names,'Letta','Tailscale']){
+  for(const item of classic?names:[...vocabulary,'Cadence for Letta','tailnet',...names,'Letta','Tailscale']){
     if(typeof item!=='string')continue;
     const name=item.trim().replace(/\s+/g,' ');
     if((classic||[...words,name].join(', ').length<=270)&&/^[\p{L}\p{N}][\p{L}\p{N} .’'&-]{0,39}$/u.test(name)&&
@@ -192,7 +192,7 @@ export function speak(ws,{text,voice,profile}){
 }
 function macFile(ws,text,voice){
     // say requires a seekable file for CAF. Remove the private temporary file on close.
-    const dir=mkdtempSync(tmpdir()+'/letta-voice-'),file=dir+'/voice.caf';
+    const dir=mkdtempSync(tmpdir()+'/cadence-for-letta-'),file=dir+'/voice.caf';
     const p=spawn('/usr/bin/say',['-v',voice,'-o',file,'--file-format=caff','--data-format=LEI16@24000'],
       {stdio:['pipe','pipe','ignore']});
     p.stdin.on('error',()=>{});p.on('error',()=>end(ws,'This Mac voice is unavailable.'));

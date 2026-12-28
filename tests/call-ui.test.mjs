@@ -85,7 +85,7 @@ test('An expired login offers a native prompt, with no secret input in the page'
   const sent=[];
   let idle;
   const {get}=await launch(new Map(),(env,api)=>{
-    env.window.webkit={messageHandlers:{lettaVoiceAccount:{postMessage:v=>sent.push(v)}}};
+    env.window.webkit={messageHandlers:{cadenceAccount:{postMessage:v=>sent.push(v)}}};
     idle=()=>env.window.voiceAccountCanChange();
     api.index={error:'Letta rejected the sign-in for agents (401).'};
   });

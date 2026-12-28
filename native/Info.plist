@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-<key>CFBundleExecutable</key><string>LettaVoice</string>
+<key>CFBundleExecutable</key><string>Cadence</string>
 <key>CFBundleIdentifier</key><string>com.github.philosamantha3.lettavoice</string>
-<key>CFBundleName</key><string>Letta Voice</string>
-<key>CFBundleDisplayName</key><string>Letta Voice</string>
-<key>CFBundleIconFile</key><string>Voice.icns</string>
+<key>CFBundleName</key><string>Cadence for Letta</string>
+<key>CFBundleDisplayName</key><string>Cadence for Letta</string>
+<key>CFBundleIconFile</key><string>Cadence.icns</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>1.7.2</string>
-<key>CFBundleVersion</key><string>11</string>
+<key>CFBundleShortVersionString</key><string>1.7.3</string>
+<key>CFBundleVersion</key><string>12</string>
 <key>LSMinimumSystemVersion</key><string>15.0</string>
 <key>NSHighResolutionCapable</key><true/>
 <key>NSPrincipalClass</key><string>NSApplication</string>
-<key>NSMicrophoneUsageDescription</key><string>Letta Voice uses your microphone when you start voice, hold to talk or dictate. The host Mac transcribes your speech locally.</string>
+<key>NSMicrophoneUsageDescription</key><string>Cadence for Letta uses your microphone when you start voice, hold to talk or dictate. The host Mac transcribes your speech locally.</string>
 <key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/></dict>
 </dict></plist>

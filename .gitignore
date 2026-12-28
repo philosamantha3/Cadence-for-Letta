@@ -39,4 +39,5 @@ preferences.json
 settings*.json
 host.json
 *personal*settings*
-!downloads/LettaVoice-*-macOS-arm64.zip
+!downloads/Cadence-for-Letta-*-macOS-arm64.zip
+!downloads/archive/Cadence-for-Letta-*-macOS-arm64.zip

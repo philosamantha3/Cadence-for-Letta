@@ -4,13 +4,15 @@ set -euo pipefail
 cd "$(dirname "$0")"
 umask 077
 if [[ "$(uname -m)" != arm64 || "$(sw_vers -productVersion | cut -d. -f1)" -lt 15 ]]; then
-  echo "Letta Voice needs an Apple silicon Mac with macOS 15 or later." >&2
+  echo "Cadence for Letta needs an Apple silicon Mac with macOS 15 or later." >&2
   exit 1
 fi
 export PATH="/opt/homebrew/opt/node@22/bin:/opt/homebrew/opt/python@3.11/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 export PYTHONNOUSERSITE=1
 unset NODE_OPTIONS NODE_PATH PYTHONPATH PYTHONHOME VIRTUAL_ENV
-DIR="$HOME/Library/Application Support/Letta Voice/Community"
+DIR="$HOME/Library/Application Support/Cadence for Letta/Community"
+LEGACY="$HOME/Library/Application Support/Letta Voice/Community"
+if [[ ! -e "$DIR" && -d "$LEGACY" ]]; then DIR="$LEGACY"; fi
 mkdir -p "$DIR"
 check_node() {
   command -v npm >/dev/null && node -e 'const [major,minor] = process.versions.node.split(".").map(Number); process.exit(major>22 || (major===22 && minor>=19) ? 0:1)' 2>/dev/null
@@ -20,7 +22,7 @@ if ! check_node; then missing+=(node@22); fi
 if ! command -v python3.11 >/dev/null; then missing+=(python@3.11); fi
 if (( ${#missing[@]} )); then
   if [[ ! -x /opt/homebrew/bin/brew ]]; then
-    echo "Install Homebrew from https://brew.sh and reopen Letta Voice. Missing ${missing[*]}." >&2
+    echo "Install Homebrew from https://brew.sh and reopen Cadence for Letta. Missing ${missing[*]}." >&2
     exit 2
   fi
   echo "STEP Installing ${missing[*]} with Homebrew"

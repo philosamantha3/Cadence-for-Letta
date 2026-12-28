@@ -64,12 +64,12 @@ test('Hold release delivers pending audio before the finish signal',()=>{
 });
 test('Only bounded spelling hints pass from agent names into local recognition',()=>{
   const words=recognitionWords(['Letta','Atlas','Nova',null,'a'.repeat(64),'<script>','  atlas ','River']);
-  assert.deepEqual(words,['Letta','Tailscale','tailnet','Letta Voice','Atlas','Nova','River']);
+  assert.deepEqual(words,['Letta','Tailscale','tailnet','Cadence for Letta','Atlas','Nova','River']);
 });
 test('Each microphone can override or clear the suggested spellings',()=>{
   assert.deepEqual(recognitionWords(['Emilie','Jules'], 'Émilie, Jules, jules, @invalid, St. Ives'),
-    ['Émilie','Jules','St. Ives','Letta Voice','tailnet','Emilie','Letta','Tailscale']);
-  assert.deepEqual(recognitionWords(['Yan'],''),['Letta Voice','tailnet','Yan','Letta','Tailscale']);
+    ['Émilie','Jules','St. Ives','Cadence for Letta','tailnet','Emilie','Letta','Tailscale']);
+  assert.deepEqual(recognitionWords(['Yan'],''),['Cadence for Letta','tailnet','Yan','Letta','Tailscale']);
   assert.equal(recognitionWords([],Array.from({length:18},(_,i)=>'a'+i).join(',')).length,16);
   assert(!recognitionWords([]).includes('Émilie'));
 });

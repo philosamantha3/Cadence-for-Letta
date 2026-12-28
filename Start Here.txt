@@ -1,4 +1,4 @@
-LETTA VOICE    /    1.7.2                                      macOS
+Cadence for Letta    /    1.7.3                                macOS
 
 Talk with the Letta agents you already use.
 
@@ -9,15 +9,19 @@ Before you start
   • You need a Letta Cloud project with an agent and an online computer.
     You can leave your other Letta apps signed in.
 
+Upgrading from 1.7.1 or 1.7.2
+
+  Quit the previous app. Cadence for Letta uses your existing speech
+  installation, saved connection and preferences.
+
 Install
 
-  1. Drag Letta Voice.app into Applications. If you already have a
-     personal build, keep it and install this copy in a different folder.
-     Quit the other copy before starting this one.
+  1. Drag Cadence for Letta.app into Applications. Keep personal builds
+     in a separate folder. Quit any other copy before starting this one.
   2. Open the app and choose Install. The first run gets the Letta SDK,
      speech software and about 5.5 GB of models. If needed, it uses
      Homebrew for Node.js and Python. Get Homebrew at https://brew.sh/
-  3. If you need to connect, choose Letta Voice → Connect to Letta…
+  3. If you need to connect, choose Cadence for Letta → Connect to Letta…
      Create a Personal API key in the project with your agents at
      https://chat.letta.com/preferences/api-keys and paste it only in
      the secure Mac dialog. Keychain storage is optional.
@@ -42,4 +46,4 @@ Privacy
   Sharing starts off. Only select Macs you trust.
 
 Setup, optional Tailscale access and source
-https://github.com/philosamantha3/LettaVoice
+https://github.com/philosamantha3/Cadence-for-Letta

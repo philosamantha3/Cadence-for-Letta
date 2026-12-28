@@ -17,7 +17,11 @@ b.dot{width:7px;height:7px;border-radius:50%;background:var(--line);display:bloc
 
 /* Agent picker */
 #rail{background:var(--paper);display:flex;flex-direction:column;width:clamp(215px,20vw,270px);flex-shrink:0;padding:0 14px 0 38px;overflow:hidden}
-.brand{height:92px;display:flex;align-items:center;font-size:21px;font-style:italic;gap:12px;flex-shrink:0}.brand img{width:30px;height:30px}.brand button{margin-left:auto}
+.brand{height:92px;display:flex;align-items:center;gap:12px;flex-shrink:0}.brand button{margin-left:auto}
+/* Frame the ink in the original 1200 × 440 artwork, leaving its margins intact in the file. */
+.wordmark{position:relative;display:block;width:min(100%,180px);aspect-ratio:660/270;overflow:hidden;margin-left:-4px}
+.wordmark img{position:absolute;width:181.8182%;height:auto;left:-13.6364%;top:-25.9259%}
+#agentName span{font-size:14cqw}#agentName em{display:block;font-size:.5em;font-weight:400}
 .search{display:flex;align-items:center;gap:8px;height:40px;color:var(--fog);border-bottom:1px solid var(--line);margin:0 10px 6px 0;flex-shrink:0}
 .search:focus-within{border-color:var(--ink)}.search input{flex:1;font-size:16px;color:var(--ink)}.search svg{width:15px;height:15px}
 kbd{font:13px "Hoefler Text",Georgia,serif;color:var(--fog)}
@@ -134,5 +138,5 @@ dialog::backdrop,#shade{background:#2a211857}
 .showRail #dismissRail{display:flex}
 .showRail #shade{display:block;position:absolute;inset:0;z-index:5}
 @media(max-width:730px){#transcript{z-index:4;position:absolute;right:0;top:0;bottom:0;width:min(420px,100%);box-shadow:-12px 0 55px #2a211830;padding-left:14px}#devices span{display:none}#devices i:last-child{display:none}#thread{max-width:calc(100vw - 165px)}#aura{width:min(60vw,34vh)}}
-@media(max-height:720px){#aura{width:32vh}header,.drawerHead,.brand{height:64px}#foot{padding-bottom:10px}#playrow{min-height:32px}#call{width:70px;height:70px;font-size:12px}}
+@media(max-height:720px){.wordmark{max-width:148px}#aura{width:32vh}header,.drawerHead,.brand{height:64px}#foot{padding-bottom:10px}#playrow{min-height:32px}#call{width:70px;height:70px;font-size:12px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}

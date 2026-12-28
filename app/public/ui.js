@@ -34,7 +34,7 @@ const btn=(label,action,cls='secondary')=>{
 const action=(name,label,fn,cls='icon')=>{
   const b=btn('',fn,cls);b.title=label;return icon(b,name);
 };
-const nativeAccount=window.webkit?.messageHandlers?.lettaVoiceAccount;
+const nativeAccount=window.webkit?.messageHandlers?.cadenceAccount;
 function showError(message,retry=false){
   $('notice').hidden=!message;$('notice').querySelector('span').textContent=message||'';
   $('retry').hidden=!retry;
@@ -45,7 +45,7 @@ async function api(op,params={}){
   try{
     r=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json','X-Voice':'1'},
       body:JSON.stringify({op,...params}),signal:AbortSignal.timeout(35000)});
-  }catch{throw Error('Unable to reach the host Mac. Check that Letta Voice is running.')}
+  }catch{throw Error('Unable to reach the host Mac. Check that Cadence for Letta is running.')}
   if(r.status===403)throw Error('This device is not authorized for the private voice link.');
   const data=await r.json();
   if(data.error)throw Error(data.error);return data;
@@ -738,7 +738,7 @@ async function network(){
   const epoch=dialog('Your tailnet');
   body.append(el('p','','Checking private access…'));
   await updateNetwork();if(epoch!==dialogEpoch)return;
-  body.replaceChildren(el('p','','Keep Letta Voice open on the host Mac. With Tailscale connected, open the private link in Safari or Chrome on a selected Mac. Anyone using that Mac can see your conversations, send prompts and approve tools.'));
+  body.replaceChildren(el('p','','Keep Cadence for Letta open on the host Mac. With Tailscale connected, open the private link in Safari or Chrome on a selected Mac. Anyone using that Mac can see your conversations, send prompts and approve tools.'));
   if(net.url){
     const f=field('Private HTTPS link');f.readOnly=true;f.value=net.url;f.onclick=()=>f.select();
     const copy=btn('Copy link',async()=>{f.focus();f.select();try{await navigator.clipboard.writeText(f.value);copy.textContent='Copied'}catch{copy.textContent='Press ⌘ C'}},'primary');

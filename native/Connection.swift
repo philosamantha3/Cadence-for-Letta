@@ -5,6 +5,7 @@ import WebKit
 // The Mac window is the only input surface for the key. Do not read or
 // write credentials belonging to Letta Desktop or its other clients.
 enum VoiceKey {
+    // Keep the Keychain identity stable so upgrades retain their saved connection.
     static var item: [String: Any] {
         [kSecClass as String: kSecClassGenericPassword,
          kSecAttrService as String: "com.github.philosamantha3.lettavoice.cloud",
@@ -27,7 +28,7 @@ enum VoiceKey {
 
     static func save(_ value: String) -> Bool {
         let attributes: [String: Any] = [kSecValueData as String: Data(value.utf8),
-                                       kSecAttrLabel as String: "Letta Voice · Letta Cloud"]
+                                       kSecAttrLabel as String: "Cadence for Letta · Letta Cloud"]
         let status = SecItemUpdate(item as CFDictionary, attributes as CFDictionary)
         if status == errSecItemNotFound {
             let added = item.merging(attributes) { _, new in new }
@@ -45,7 +46,7 @@ enum VoiceKey {
 extension VoiceApp: WKScriptMessageHandler {
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
         let origin = message.frameInfo.securityOrigin
-        guard message.webView === web, message.name == "lettaVoiceAccount",
+        guard message.webView === web, message.name == "cadenceAccount",
               message.frameInfo.isMainFrame, origin.host == "127.0.0.1",
               origin.port == 18541, origin.protocol == "http", message.body as? String == "connect" else { return }
         showConnection()
@@ -62,12 +63,12 @@ extension VoiceApp: WKScriptMessageHandler {
         while let end = serviceLines.firstIndex(of: 10) {
             let line = String(decoding: serviceLines[..<end], as: UTF8.self)
             serviceLines.removeSubrange(...end)
-            if line == "Letta Voice ready" && !booted {
+            if line == "Cadence for Letta ready" && !booted {
                 booted = true
                 readyTimer?.invalidate()
                 web.load(URLRequest(url: base, cachePolicy: .reloadIgnoringLocalCacheData))
-            } else if line.hasPrefix("Letta Voice account "), checking != nil {
-                checkedKey(String(line.dropFirst("Letta Voice account ".count)))
+            } else if line.hasPrefix("Cadence for Letta account "), checking != nil {
+                checkedKey(String(line.dropFirst("Cadence for Letta account ".count)))
             }
         }
         if serviceLines.count > 65536 { serviceLines.removeAll() }
@@ -164,7 +165,7 @@ extension VoiceApp: WKScriptMessageHandler {
             "agentsDenied": "Letta denied access to agents (403). Check your project and Personal key permissions.",
             "computersDenied": "Letta denied access to computers (403). Use a Personal key for an account with computer access.",
             "busy": "Letta is busy. Wait a moment, then try again.",
-            "sharing": "Turn off Tailscale sharing in Letta Voice before changing the connection.",
+            "sharing": "Turn off Tailscale sharing in Cadence for Letta before changing the connection.",
             "active": "End the current call or wait for the reply to finish before connecting."
         ]
         explain("Could not connect", messages[status] ?? "Check your internet connection and try again. Your previous settings have been kept.")
@@ -174,8 +175,8 @@ extension VoiceApp: WKScriptMessageHandler {
         whenIdle { [weak self] in
             guard let self else { return }
             let alert = NSAlert()
-            alert.messageText = "Forget the Letta Voice key and quit?"
-            alert.informativeText = "This removes only the saved Letta Voice key from this Mac. The key stays valid in Letta. On next launch, Voice can use an existing Letta Code login."
+            alert.messageText = "Forget the saved Letta key and quit?"
+            alert.informativeText = "This removes only the Letta key saved by Cadence from this Mac. The key stays valid in Letta. On next launch, Cadence can use an existing Letta Code login."
             alert.addButton(withTitle: "Forget and Quit")
             alert.addButton(withTitle: "Cancel")
             if alert.runModal() == .alertFirstButtonReturn {
