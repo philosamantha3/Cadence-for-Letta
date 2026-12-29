@@ -25,8 +25,8 @@ final class Setup {
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
         let marker = try? String(contentsOf: directory.appendingPathComponent("runtime-version"), encoding: .utf8)
         let installed = marker?.trimmingCharacters(in: .whitespacesAndNewlines)
-        // 1.7.1 through 1.7.4 use identical models and runtime dependencies.
-        let compatible = version == "1.7.4" && ["1.7.1", "1.7.2", "1.7.3"].contains(installed ?? "")
+        // 1.7.1 through 1.7.5 use identical models and runtime dependencies.
+        let compatible = version == "1.7.5" && ["1.7.1", "1.7.2", "1.7.3", "1.7.4"].contains(installed ?? "")
         return version != nil && (installed == version || compatible)
             && Self.nodes.contains(where: { files.isExecutableFile(atPath: $0) })
             && files.isExecutableFile(atPath: directory.appendingPathComponent("runtime/bin/python").path)

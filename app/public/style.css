@@ -18,9 +18,9 @@ b.dot{width:7px;height:7px;border-radius:50%;background:var(--line);display:bloc
 /* Agent picker */
 #rail{background:var(--paper);display:flex;flex-direction:column;width:clamp(215px,20vw,270px);flex-shrink:0;padding:0 14px 0 38px;overflow:hidden}
 .brand{height:92px;display:flex;align-items:center;gap:12px;flex-shrink:0}.brand button{margin-left:auto}
-/* Show the 640 × 240 area starting at (19, 40) in the 1050 × 320 wordmark. */
+/* Show the 640 × 240 area starting at (94, 100) in the 1200 × 440 wordmark. */
 .wordmark{position:relative;display:block;width:min(100%,190px);aspect-ratio:640/240;overflow:hidden;margin-left:-3px}
-.wordmark img{position:absolute;width:calc(100% * 1050 / 640);height:auto;left:calc(-100% * 19 / 640);top:calc(-100% * 40 / 240)}
+.wordmark img{position:absolute;width:calc(100% * 1200 / 640);height:auto;left:calc(-100% * 94 / 640);top:calc(-100% * 100 / 240)}
 #agentName span{font-size:14cqw}#agentName em{display:block;font-size:.5em;font-weight:400}
 .search{display:flex;align-items:center;gap:8px;height:40px;color:var(--fog);border-bottom:1px solid var(--line);margin:0 10px 6px 0;flex-shrink:0}
 .search:focus-within{border-color:var(--ink)}.search input{flex:1;font-size:16px;color:var(--ink)}.search svg{width:15px;height:15px}

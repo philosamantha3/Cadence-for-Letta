@@ -1,4 +1,4 @@
-Cadence for Letta    /    1.7.4                                macOS
+Cadence for Letta    /    1.7.5                                macOS
 
 Talk with the Letta agents you already use.
 
@@ -9,7 +9,7 @@ Before you start
   • You need a Letta Cloud project with an agent and an online computer.
     You can leave your other Letta apps signed in.
 
-Upgrading from 1.7.1, 1.7.2 or 1.7.3
+Upgrading from 1.7.1 through 1.7.4
 
   Quit the previous app. Cadence for Letta uses your existing speech
   installation, saved connection and preferences.
